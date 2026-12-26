@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Reports
+reports/*.csv
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE
+.vscode/
