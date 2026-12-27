@@ -1,7 +1,7 @@
+import json
 import urllib.error
 import urllib.parse
 import urllib.request
-import json
 
 
 NVD_API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
@@ -23,13 +23,16 @@ def get_cves(keyword, results_per_page=10):
 
     url = f"{NVD_API_URL}?{params}"
 
+    if not url.startswith("https://"):
+        raise ValueError("Only HTTPS URLs are allowed.")
+
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "KEVlar/1.0"},
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=15) as response:  # nosec B310
             data = json.loads(response.read().decode("utf-8"))
 
     except urllib.error.HTTPError as error:
