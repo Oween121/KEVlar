@@ -1,3 +1,5 @@
+from packaging.version import Version, InvalidVersion
+
 from kevlar.severity import get_cvss_score, get_severity
 
 
@@ -8,26 +10,32 @@ def is_version_affected(installed_version, version_data):
         return False
 
     try:
-        from packaging.version import Version
-
-        installed = Version(installed_version)
+        installed = Version(str(installed_version))
 
         start = version_data.get("versionStartIncluding")
-        end = version_data.get("versionEndExcluding")
+        start_excluding = version_data.get("versionStartExcluding")
+        end = version_data.get("versionEndIncluding")
+        end_excluding = version_data.get("versionEndExcluding")
         exact = version_data.get("version")
 
-        if exact and installed == Version(exact):
+        if exact and installed == Version(str(exact)):
             return True
 
-        if start and installed < Version(start):
+        if start and installed < Version(str(start)):
             return False
 
-        if end and installed >= Version(end):
+        if start_excluding and installed <= Version(str(start_excluding)):
             return False
 
-        return bool(start or end)
+        if end and installed > Version(str(end)):
+            return False
 
-    except Exception:
+        if end_excluding and installed >= Version(str(end_excluding)):
+            return False
+
+        return bool(start or start_excluding or end or end_excluding)
+
+    except (InvalidVersion, TypeError, ValueError):
         return False
 
 
@@ -67,6 +75,12 @@ def match_cves(installed_software, cve_records, kev_entries):
                             "version": match.get("version"),
                             "versionStartIncluding": match.get(
                                 "versionStartIncluding"
+                            ),
+                            "versionStartExcluding": match.get(
+                                "versionStartExcluding"
+                            ),
+                            "versionEndIncluding": match.get(
+                                "versionEndIncluding"
                             ),
                             "versionEndExcluding": match.get(
                                 "versionEndExcluding"
