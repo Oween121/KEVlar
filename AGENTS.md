@@ -16,6 +16,8 @@ reports/ – Generated scan reports.
 
 .github/workflows/ – GitHub Actions workflows.
 
+skills/ – Reusable AI Agent Skills.
+
 README.md – Project documentation.
 
 VISION.md – Long-term project goals.
@@ -60,6 +62,12 @@ Test normal cases and error cases.
 
 Run relevant tests before creating a pull request.
 
+Run python -m unittest discover -s tests -v.
+
+Run Bandit and pip-audit security checks.
+
+Review GitHub Actions results before merging.
+
 Do not claim tests passed unless they were actually executed.
 
 AI Agent Guidelines
@@ -80,6 +88,44 @@ Use feature branches and pull requests for changes.
 
 Report any assumptions or limitations.
 
+Use the relevant Agent Skills when reviewing security or verifying tests.
+
+Document which Agent Skills were used and how their recommendations were verified in each pull request.
+
+Agent Skills
+
+KEVlar contains two reusable Agent Skills:
+
+Security Review
+
+Location: skills/security-review/SKILL.md
+
+Use this skill when:
+
+Reviewing Python code for security weaknesses.
+
+Changing network requests or external data handling.
+
+Adding or updating dependencies.
+
+Reviewing security-related pull requests.
+
+Test Verification
+
+Location: skills/test-verification/SKILL.md
+
+Use this skill when:
+
+Implementing new functionality.
+
+Fixing bugs.
+
+Changing existing functionality.
+
+Verifying tests, CLI flags and error handling before a pull request.
+
+Agents should read the relevant SKILL.md file and follow its instructions.
+
 Project Guardrails
 
 The initial target platform is Windows 10 and Windows 11.
@@ -89,3 +135,7 @@ Keep the MVP focused on vulnerability detection and reporting.
 Do not implement automatic patching.
 
 Prefer simple, maintainable solutions over unnecessary complexity.
+
+Clearly document known limitations of vulnerability matching.
+
+Automated security checks do not guarantee that the application is completely secure.
