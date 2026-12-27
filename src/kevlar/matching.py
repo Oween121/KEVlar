@@ -1,3 +1,6 @@
+from kevlar.severity import get_cvss_score, get_severity
+
+
 def is_version_affected(installed_version, version_data):
     """Check whether an installed version is in an affected range."""
 
@@ -75,10 +78,14 @@ def match_cves(installed_software, cve_records, kev_entries):
                         ):
                             continue
 
+                        cvss_score = get_cvss_score(cve)
+
                         matches.append({
                             "software": software.get("name"),
                             "installed_version": software_version,
                             "cve_id": cve_id,
+                            "cvss_score": cvss_score,
+                            "severity": get_severity(cvss_score),
                             "known_exploited": cve_id in kev_ids,
                         })
 
