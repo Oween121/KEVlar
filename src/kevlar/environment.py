@@ -30,7 +30,12 @@ def check_reports_directory():
     reports_dir = Path("reports")
 
     if not reports_dir.exists():
-        raise RuntimeError("The reports directory is missing.")
+        answer = input("The reports directory is missing. Create it? (Y/N): ")
+
+        if answer.strip().upper() != "Y":
+            raise RuntimeError("The reports directory is missing.")
+
+        reports_dir.mkdir()
 
     if not reports_dir.is_dir():
         raise RuntimeError("The reports path is not a directory.")
