@@ -114,4 +114,4 @@ KEVlar is under development. The scanner, vulnerability matching, severity prior
 
 Example output
 
-Add a screenshot here showing KEVlar running in PowerShell.
+![KEVlar running in PowerShell](images/kevlar-scan.png)
