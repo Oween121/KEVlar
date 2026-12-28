@@ -34,10 +34,21 @@ class TestEnvironment(unittest.TestCase):
 
                 self.assertTrue(check_reports_directory())
 
-    def test_missing_reports_directory_is_rejected(self):
+    @patch("builtins.input", return_value="N")
+    def test_missing_reports_directory_is_rejected(self, mock_input):
         with patch("kevlar.environment.Path.exists", return_value=False):
             with self.assertRaises(RuntimeError):
                 check_reports_directory()
+
+    @patch("builtins.input", return_value="Y")
+    def test_missing_reports_directory_is_created(self, mock_input):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports_dir = Path(temp_dir) / "reports"
+
+            with patch("kevlar.environment.Path", return_value=reports_dir):
+                self.assertTrue(check_reports_directory())
+
+            self.assertTrue(reports_dir.is_dir())
 
 
 if __name__ == "__main__":
