@@ -49,7 +49,8 @@ def get_cves(keyword, results_per_page=100):
 
         for attempt in range(MAX_RETRIES + 1):
             try:
-                with urllib.request.urlopen(
+                # Use the fixed HTTPS NVD API endpoint.
+                with urllib.request.urlopen(  # nosec B310
                     request,
                     timeout=REQUEST_TIMEOUT,
                 ) as response:
