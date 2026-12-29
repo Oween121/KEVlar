@@ -1,4 +1,3 @@
-
 import argparse
 import sys
 
@@ -10,7 +9,7 @@ from kevlar.environment import (
 from kevlar.inventory import get_installed_software
 from kevlar.nvd import get_cves
 from kevlar.cisa import get_kev_vulnerabilities
-from kevlar.matching import match_cves
+from kevlar.matching import match_cves, normalize_product_name
 from kevlar.export import export_to_csv
 
 
@@ -86,8 +85,10 @@ def main():
             f"(version {software['version']})..."
         )
 
+        search_name = normalize_product_name(software["name"])
+
         print("Fetching vulnerability data from NVD...")
-        cve_records = get_cves(software["name"])
+        cve_records = get_cves(search_name)
 
         print("Fetching CISA KEV data...")
         kev_entries = get_kev_vulnerabilities()
