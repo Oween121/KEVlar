@@ -1,6 +1,26 @@
+import re
 from packaging.version import Version, InvalidVersion
 
 from kevlar.severity import get_cvss_score, get_severity
+
+
+def normalize_product_name(name):
+    """Normalize installed software and CPE product names."""
+
+    if not name:
+        return ""
+
+    name = str(name).lower()
+    name = re.sub(r"\s*\((?:x64|x86|32-bit|64-bit)\)", "", name)
+    name = re.sub(
+        r"\s+\d+(?:\.\d+)+(?:[-+._]?[a-z0-9]+)*$",
+        "",
+        name,
+    )
+    name = name.replace("_", " ")
+    name = name.replace("-", " ")
+
+    return " ".join(name.split())
 
 
 def is_version_affected(installed_version, version_data):
@@ -18,8 +38,8 @@ def is_version_affected(installed_version, version_data):
         end_excluding = version_data.get("versionEndExcluding")
         exact = version_data.get("version")
 
-        if exact and installed == Version(str(exact)):
-            return True
+        if exact:
+            return installed == Version(str(exact))
 
         if start and installed < Version(str(start)):
             return False
@@ -39,6 +59,16 @@ def is_version_affected(installed_version, version_data):
         return False
 
 
+def iter_cpe_matches(node):
+    """Recursively yield CPE matches from an NVD configuration node."""
+
+    for match in node.get("cpeMatch", []):
+        yield match
+
+    for child in node.get("children", []):
+        yield from iter_cpe_matches(child)
+
+
 def match_cves(installed_software, cve_records, kev_entries):
     """Match installed software against CVE records and CISA KEV."""
 
@@ -51,8 +81,13 @@ def match_cves(installed_software, cve_records, kev_entries):
     }
 
     for software in installed_software:
-        software_name = software.get("name", "").lower()
+        software_name = normalize_product_name(
+            software.get("name", "")
+        )
         software_version = software.get("version", "")
+
+        if not software_name:
+            continue
 
         for record in cve_records:
             cve = record.get("cve", {})
@@ -61,18 +96,34 @@ def match_cves(installed_software, cve_records, kev_entries):
             if not cve_id:
                 continue
 
-            configurations = cve.get("configurations", [])
-
-            for configuration in configurations:
+            for configuration in cve.get("configurations", []):
                 for node in configuration.get("nodes", []):
-                    for match in node.get("cpeMatch", []):
-                        criteria = match.get("criteria", "").lower()
-
-                        if software_name not in criteria:
+                    for match in iter_cpe_matches(node):
+                        if not match.get("vulnerable", False):
                             continue
 
+                        criteria = match.get("criteria", "").lower()
+                        cpe_parts = criteria.split(":")
+
+                        if len(cpe_parts) < 6:
+                            continue
+
+                        cpe_product = normalize_product_name(cpe_parts[4])
+
+                        if software_name != cpe_product:
+                            continue
+
+                        cpe_version = cpe_parts[5]
+
                         version_data = {
-                            "version": match.get("version"),
+                            "version": (
+                                match.get("version")
+                                or (
+                                    cpe_version
+                                    if cpe_version not in ("*", "-")
+                                    else None
+                                )
+                            ),
                             "versionStartIncluding": match.get(
                                 "versionStartIncluding"
                             ),
